@@ -1,5 +1,5 @@
 #include "minirt/minirt.h"
-
+#include <omp.h>
 #include <cmath>
 #include <iostream>
 
@@ -67,13 +67,16 @@ int main(int argc, char **argv) {
                          viewPlaneSizeX, viewPlaneSizeY, viewPlaneDistance};
 
     Image image(viewPlaneResolutionX, viewPlaneResolutionY); // computed image
+    double startTime = omp_get_wtime();    
     for(int x = 0; x < viewPlaneResolutionX; x++)
-    for(int y = 0; y < viewPlaneResolutionY; y++) {
-        const auto color = viewPlane.computePixel(scene, x, y, numOfSamples);
-        image.set(x, y, color);
-    }
-
+        for(int y = 0; y < viewPlaneResolutionY; y++) {
+          const auto color = viewPlane.computePixel(scene, x, y, numOfSamples);
+          image.set(x, y, color);
+        }
+    double endTime = omp_get_wtime();
+    std::cout << "Render time: " << endTime - startTime << " seconds\n";
     image.saveJPEG("raytracing.jpg");
 
     return 0;
 }
+
